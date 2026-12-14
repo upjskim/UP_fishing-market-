@@ -478,7 +478,7 @@
 
   function renderCats(){
     var box = document.getElementById('catchips');
-    var html = '<button class="chip" data-cat="전체" aria-pressed="' + (CAT==='전체') + '">한눈에 보기 <small>' + catCount('전체') + '</small></button>';
+    var html = '<button class="chip" data-cat="전체" aria-pressed="' + (CAT==='전체') + '">전체 <small>' + catCount('전체') + '</small></button>';
     CATS.forEach(function(c){
       var n = catCount(c);
       if (!n) return;
@@ -549,13 +549,11 @@
       CATS.forEach(function(c){
         var group = items.filter(function(p){ return (p.cat || '기타') === c; });
         if (!group.length) return;
-        var preview = group.slice(0, 6);
         html += '<section class="cat-section">' +
           '<div class="cat-head">' +
             '<h3>' + esc(c) + ' <span>' + group.length + '</span></h3>' +
-            (group.length > 6 ? '<button type="button" data-jump="' + esc(c) + '">전체 보기 ›</button>' : '') +
           '</div>' +
-          '<div class="grid">' + preview.map(cardHtml).join('') + '</div>' +
+          '<div class="grid">' + group.map(cardHtml).join('') + '</div>' +
         '</section>';
       });
       grid.innerHTML = html;
@@ -577,7 +575,7 @@
 
   function renderManageCats(){
     var box = document.getElementById('m-catchips');
-    var html = '<button class="chip" data-mcat="전체" aria-pressed="' + (M_CAT==='전체') + '">한눈에 보기 <small>' + P.length + '</small></button>';
+    var html = '<button class="chip" data-mcat="전체" aria-pressed="' + (M_CAT==='전체') + '">전체 <small>' + P.length + '</small></button>';
     CATS.forEach(function(c){
       var n = P.filter(function(p){ return (p.cat||'기타') === c; }).length;
       if (!n) return;
@@ -620,13 +618,11 @@
       CATS.forEach(function(c){
         var group = items.filter(function(p){ return (p.cat || '기타') === c; });
         if (!group.length) return;
-        var preview = group.slice(0, 6);
         html += '<section class="cat-section">' +
           '<div class="cat-head">' +
             '<h3>' + esc(c) + ' <span>' + group.length + '</span></h3>' +
-            (group.length > 6 ? '<button type="button" data-mjump="' + esc(c) + '">전체 보기 ›</button>' : '') +
           '</div>' +
-          preview.map(itemHtml).join('') +
+          group.map(itemHtml).join('') +
         '</section>';
       });
       listEl.innerHTML = html;
