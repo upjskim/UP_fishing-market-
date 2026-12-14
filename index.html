@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>UP낚시마켓 재고</title>
+<style>
+  :root{
+    --bg:#eaf1f6;
+    --card:#ffffff;
+    --ink:#0e2230;
+    --ink-soft:#5b7285;
+    --line:#d3e0e9;
+    --sea:#0b3b5c;
+    --sea-2:#12557f;
+    --accent:#ff6a2b;
+    --good:#1e7d5a;
+    --warn:#c2510f;
+    --bad:#a8301d;
+    --carrot:#e8702a;
+    --kakao:#f7e14a;
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#08131c;
+      --card:#12202b;
+      --ink:#e9f2f8;
+      --ink-soft:#93a9b8;
+      --line:#22343f;
+      --sea:#0b3b5c;
+      --sea-2:#1b6c9c;
+      --accent:#ff8a4d;
+      --good:#5fd3a4;
+      --warn:#ffb066;
+      --bad:#ff8b73;
+      --carrot:#f2874a;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:Pretendard,system-ui,-apple-system,sans-serif;
+    -webkit-text-size-adjust:100%;
+    padding-bottom:calc(28px + env(safe-area-inset-bottom));
+  }
+  header{
+    background:linear-gradient(170deg,var(--sea) 0%,var(--sea-2) 100%);
+    color:#fff;
+    padding:calc(18px + env(safe-area-inset-top)) 18px 0;
+    position:relative;
+    overflow:hidden;
+  }
+  .wave{display:block;width:100%;height:34px;margin-top:6px}
+  .brand{display:flex;align-items:center;gap:10px}
+  .brand h1{
+    font-family:'Black Han Sans',Pretendard,sans-serif;
+    font-size:22px;letter-spacing:-0.5px;margin:0;font-weight:400;
+  }
+  .brand p{margin:2px 0 0;font-size:12px;color:#bcd9ea;letter-spacing:0.4px}
+  .bobber{flex:0 0 auto}
+  .summary{display:flex;gap:8px;margin:14px 0 0}
+  .summary div{flex:1;background:rgba(255,255,255,0.12);border-radius:12px;padding:8px 6px 9px;text-align:center}
+  .summary b{display:block;font-size:17px;font-family:'Barlow Condensed',Pretendard,sans-serif;letter-spacing:0.5px}
+  .summary span{font-size:11px;color:#c7e0ee}
+  nav{display:flex;gap:6px;padding:14px 14px 0;position:sticky;top:0;z-index:5;background:var(--bg)}
+  nav button{
+    flex:1;border:1px solid var(--line);background:var(--card);color:var(--ink-soft);
+    font-family:inherit;font-size:13.5px;font-weight:600;padding:10px 6px;border-radius:11px;cursor:pointer;
+  }
+  nav button[aria-pressed="true"]{background:var(--sea);border-color:var(--sea);color:#fff}
+  main{max-width:1080px;margin:0 auto;padding:12px 14px 0}
+  .contact{display:flex;gap:7px;margin:2px 0 6px;flex-wrap:wrap}
+  .cbtn{
+    flex:1 1 auto;min-width:0;display:flex;align-items:center;justify-content:center;gap:5px;
+    text-decoration:none;font-size:12.5px;font-weight:700;padding:10px 8px;border-radius:11px;
+    border:1px solid var(--line);background:var(--card);color:var(--ink);white-space:nowrap;
+  }
+  .cbtn.kakao{background:var(--kakao);border-color:#e3cd1f;color:#3b3200}
+  .cbtn.band{background:var(--sea);border-color:var(--sea);color:#fff}
+  .cbtn.carrot{background:#fff5ee;border-color:#f0d2be;color:#8a4118}
+  @media (prefers-color-scheme: dark){
+    .cbtn.carrot{background:#2a1a12;border-color:#4a2f20;color:#f5b98c}
+  }
+  .note{
+    margin:0 0 10px;font-size:11.5px;line-height:1.5;color:var(--ink-soft);
+    background:var(--card);border:1px dashed var(--line);border-radius:11px;padding:8px 10px;
+  }
+  .chips{
+    display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px;min-width:0;
+    -webkit-overflow-scrolling:touch;scrollbar-width:none;
+  }
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--ink-soft);
+    font-family:inherit;font-size:12.5px;font-weight:600;padding:7px 12px;border-radius:999px;cursor:pointer;
+  }
+  .chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+  .chip small{opacity:.75;font-weight:500}
+  .searchbar{
+    display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);
+    border-radius:12px;padding:9px 12px;margin:0 0 12px;
+  }
+  .searchbar input{border:0;outline:0;background:transparent;color:var(--ink);font-family:inherit;font-size:14px;width:100%}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:10px}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;
+    display:flex;flex-direction:column;cursor:pointer;
+  }
+  .card:active{transform:scale(.985)}
+  .thumb{position:relative;aspect-ratio:1/1;background:#dfe9f0;overflow:hidden}
+  @media (prefers-color-scheme: dark){ .thumb{background:#0d1b25} }
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .sp{position:absolute;inset:0;background-repeat:no-repeat;background-color:#dfe9f0}
+  @media (prefers-color-scheme: dark){ .sp{background-color:#0d1b25} }
+  .thumb .ph{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    color:#9db4c4;font-size:12px
+  }
+  @supports not (aspect-ratio: 1 / 1){
+    .thumb{padding-bottom:100%}
+    .shots .shot{padding-bottom:100%}
+  }
+  .src-tag{
+    position:absolute;top:7px;left:7px;font-size:10.5px;font-weight:700;letter-spacing:.2px;
+    padding:3px 7px;border-radius:999px;background:rgba(11,59,92,.86);color:#fff;
+  }
+  .src-tag.carrot{background:rgba(232,112,42,.92)}
+  .reserve{position:absolute;top:7px;right:7px;font-size:10.5px;font-weight:700;padding:3px 7px;border-radius:999px;background:rgba(18,85,127,.92);color:#fff}
+  .card-body{padding:9px 10px 10px;display:flex;flex-direction:column;gap:3px;flex:1}
+  .cat{font-size:10.5px;color:var(--ink-soft);letter-spacing:.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .name{
+    font-size:13px;font-weight:700;line-height:1.34;margin:0;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.68em;
+  }
+  .row-end{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;margin-top:auto;padding-top:4px}
+  .price{font-size:15px;font-weight:800;letter-spacing:-.3px;line-height:1.1}
+  .price small{font-size:11px;font-weight:600;margin-left:1px}
+  .price .from{font-size:10.5px;font-weight:700;color:var(--ink-soft);margin-left:1px}
+  .price .sub{display:flex;align-items:center;gap:4px;margin-top:2px}
+  .price s{font-size:10.5px;font-weight:500;color:var(--ink-soft);letter-spacing:0}
+  .price .badge{padding:2px 5px;font-size:9.5px}
+  .badge{font-size:10.5px;font-weight:700;padding:3px 7px;border-radius:999px;white-space:nowrap}
+  .badge.dc{background:rgba(255,106,43,.14);color:var(--accent)}
+  .badge.out{background:rgba(168,48,29,.14);color:var(--bad)}
+  .badge.low{background:rgba(194,81,15,.14);color:var(--warn)}
+  .badge.ok{background:rgba(30,125,90,.13);color:var(--good)}
+  .empty{text-align:center;color:var(--ink-soft);font-size:13px;line-height:1.7;padding:40px 10px}
+  .footer-note{text-align:center;font-size:11.5px;color:var(--ink-soft);line-height:1.6;padding:18px 10px 4px}
+
+  /* 재고 관리 */
+  .item{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:9px 10px;margin-bottom:8px}
+  .mini{position:relative;width:46px;height:46px;flex:0 0 auto;border-radius:9px;overflow:hidden;background:#dfe9f0}
+  .mini img{width:100%;height:100%;object-fit:cover;display:block}
+  .mini .sp{background-color:#dfe9f0}
+  .cat-section{margin:14px 0 6px}
+  .cat-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 2px 8px}
+  .cat-head h3{margin:0;font-size:15px;font-weight:800;letter-spacing:-.2px;display:flex;align-items:center;gap:6px}
+  .cat-head h3 span{font-size:12px;font-weight:700;color:var(--accent);background:rgba(255,106,43,.12);padding:2px 8px;border-radius:999px}
+  .cat-head button{border:1px solid var(--line);background:var(--card);color:var(--ink-soft);font-family:inherit;font-size:12px;font-weight:700;padding:5px 10px;border-radius:999px;cursor:pointer}
+  .more-btn{width:100%;margin:10px 0 4px;padding:11px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--sea);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer}
+  @media (prefers-color-scheme: dark){ .more-btn{color:#7cc4f0} }
+  .who{flex:1;min-width:0}
+  .who b{display:block;font-size:13px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .who span{display:block;font-size:11px;color:var(--ink-soft);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .stepper{display:flex;align-items:center;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:0 0 auto}
+  .stepper button{
+    border:0;background:var(--bg);color:var(--ink);font-size:16px;font-weight:700;
+    width:32px;height:34px;cursor:pointer;font-family:inherit;line-height:1
+  }
+  .stepper button:active{background:var(--line)}
+  .stepper input{
+    width:44px;height:34px;border:0;text-align:center;font-family:inherit;font-size:13.5px;font-weight:700;
+    background:var(--card);color:var(--ink);outline:0;-moz-appearance:textfield;
+  }
+  .stepper input::-webkit-outer-spin-button,.stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .addbox{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px;margin-top:14px}
+  .addbox h2{margin:0 0 10px;font-size:14px}
+  .fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .fields input,.fields select{
+    border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);
+    font-family:inherit;font-size:13.5px;padding:10px;min-width:0;
+  }
+  .addbox .wide{grid-column:1 / -1}
+  .addbox button[type=submit]{
+    grid-column:1 / -1;margin-top:2px;border:0;border-radius:10px;background:var(--accent);color:#fff;
+    font-family:inherit;font-size:14px;font-weight:700;padding:11px;cursor:pointer;
+  }
+
+  /* 상세 */
+  .modal{position:fixed;inset:0;z-index:60;background:var(--bg);overflow-y:auto;overscroll-behavior:contain}
+  .modal-head{
+    position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:10px;
+    background:var(--sea);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+  }
+  .modal-head .t{flex:1;min-width:0;font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .modal-head button{
+    border:0;background:rgba(255,255,255,.16);color:#fff;width:34px;height:34px;border-radius:10px;
+    font-size:16px;cursor:pointer;font-family:inherit;line-height:1
+  }
+  .shots{display:flex;gap:6px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;background:#0a1720}
+  .shots::-webkit-scrollbar{display:none}
+  .shots .shot{flex:0 0 100%;position:relative;aspect-ratio:1/1;scroll-snap-align:center;background:#0a1720}
+  .shots img{flex:0 0 100%;width:100%;max-height:64vh;object-fit:contain;scroll-snap-align:center;background:#0a1720}
+  .detail{padding:14px 16px calc(30px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+  .detail .meta{font-size:11.5px;color:var(--ink-soft);margin-bottom:6px}
+  .detail h2{margin:0 0 8px;font-size:19px;line-height:1.32;letter-spacing:-.4px}
+  .priceline{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 4px}
+  .priceline .now{font-size:24px;font-weight:800;letter-spacing:-.6px}
+  .priceline .was{font-size:13px;color:var(--ink-soft);text-decoration:line-through}
+  .priceline .dc{font-size:13px;font-weight:800;color:var(--accent)}
+  .priceline .from{font-size:13px;color:var(--ink-soft)}
+  .block{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 13px;margin:12px 0}
+  .block h3{margin:0 0 8px;font-size:12.5px;color:var(--ink-soft);letter-spacing:.3px;font-weight:700}
+  .opts{list-style:none;margin:0;padding:0}
+  .opts li{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px}
+  .opts li:first-child{border-top:0}
+  .opts .l{color:var(--ink);font-weight:600}
+  .opts .p{font-weight:800;white-space:nowrap}
+  .opts .p s{display:block;font-size:11px;color:var(--ink-soft);font-weight:500;text-align:right}
+  .specs{list-style:none;margin:0;padding:0;font-size:13px;line-height:1.65}
+  .specs li{padding-left:11px;position:relative;color:var(--ink)}
+  .specs li:before{content:"";position:absolute;left:0;top:.62em;width:4px;height:4px;border-radius:50%;background:var(--accent)}
+  .desc{font-size:13.5px;line-height:1.72;white-space:pre-wrap;margin:0;color:var(--ink)}
+  .stockline{display:flex;align-items:center;gap:8px;font-size:13px;flex-wrap:wrap}
+  .order{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+  .order a{
+    display:flex;align-items:center;justify-content:center;gap:7px;text-decoration:none;
+    font-size:14.5px;font-weight:800;padding:14px;border-radius:13px;border:1px solid var(--line);
+    background:var(--card);color:var(--ink);
+  }
+  .order a.kakao{background:var(--kakao);border-color:#e3cd1f;color:#3b3200}
+  .order a.band{background:var(--sea);border-color:var(--sea);color:#fff}
+  .order a.carrot{background:#fff5ee;border-color:#f0d2be;color:#8a4118}
+  @media (prefers-color-scheme: dark){
+    .order a.carrot{background:#2a1a12;border-color:#4a2f20;color:#f5b98c}
+  }
+  .order .row{display:flex;gap:8px}
+  .order .row a{flex:1}
+  .tip{font-size:11.5px;color:var(--ink-soft);line-height:1.55;margin:10px 2px 0}
+  [hidden]{display:none !important}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <svg class="bobber" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
+      <circle cx="17" cy="17" r="13" fill="#ff6a2b"/>
+      <path d="M17 4a13 13 0 0 0 0 26z" fill="#f4f8fb"/>
+      <circle cx="17" cy="17" r="4.5" fill="#0b3b5c" opacity="0.25"/>
+    </svg>
+    <div>
+      <h1>UP낚시마켓</h1>
+      <p>내림·중층 낚시용품 카탈로그</p>
+    </div>
+  </div>
+  <div class="summary">
+    <div><b id="s-kinds">0</b><span>품목</span></div>
+    <div><b id="s-qty">0</b><span>총 재고</span></div>
+    <div><b id="s-out">0</b><span>품절</span></div>
+  </div>
+  <svg class="wave" viewBox="0 0 400 34" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 22 C40 10 70 30 110 22 C150 14 180 32 220 24 C260 16 290 30 330 22 C360 16 380 24 400 18 L400 34 L0 34 Z" fill="var(--bg)"/>
+  </svg>
+</header>
+
+<nav hidden style="display:none">
+  <button id="tab-catalog" aria-pressed="true">손님용 진열</button>
+  <button id="tab-manage" aria-pressed="false">재고 관리</button>
+</nav>
+
+<main>
+  <section id="catalog">
+    <div class="contact">
+      <a class="cbtn kakao" href="https://open.kakao.com/o/sbTtXQ9h">💬 카톡 주문·문의</a>
+      <a class="cbtn band" href="https://band.us/page/101143384">🎣 밴드 바로가기</a>
+      <a class="cbtn carrot" href="https://www.daangn.com/kr/users/up%EC%82%AC%EB%9E%91-gibp8dozyvex/">🥕 당근 보기</a>
+    </div>
+    <p class="note">전국 택배 주문·문의는 <b>카톡</b>이나 <b>밴드</b>로 주세요. 대전 유성구 직거래 · 당근페이 가능.</p>
+
+    <div class="chips" id="srcchips">
+      <button class="chip" data-src="all" aria-pressed="true">전체 292</button>
+      <button class="chip" data-src="band" aria-pressed="false">UP낚시마켓 신품</button>
+      <button class="chip" data-src="karrot" aria-pressed="false">당근 특가(새상품)</button>
+    </div>
+    <div class="chips" id="catchips"></div>
+
+    <div class="searchbar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--ink-soft)"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="q" type="search" placeholder="품목 이름으로 찾기 (예: 뜰채, 공작찌)" autocomplete="off">
+    </div>
+
+    <div class="grid" id="grid"></div>
+    <button class="more-btn" id="grid-more" hidden></button>
+    <div class="empty" id="grid-empty" hidden>찾는 품목이 없어요.</div>
+    <div class="contact" style="margin-top:14px">
+      <a class="cbtn kakao" href="https://open.kakao.com/o/sbTtXQ9h">💬 카톡 주문·문의</a>
+      <a class="cbtn band" href="https://band.us/page/101143384">🎣 밴드 바로가기</a>
+      <a class="cbtn carrot" href="https://www.daangn.com/kr/users/up%EC%82%AC%EB%9E%91-gibp8dozyvex/">🥕 당근 보기</a>
+    </div>
+    <p class="footer-note">
+      사진·가격은 UP낚시마켓 밴드와 당근 판매글에서 옮겨 왔어요.<br>
+      재고·가격은 매장 사정에 따라 달라질 수 있습니다.
+    </p>
+  </section>
+
+  <section id="manage" hidden>
+    <div class="chips" id="m-statuschips">
+      <button class="chip" data-st="all" aria-pressed="true">전체</button>
+      <button class="chip" data-st="low" aria-pressed="false">부족 (3개 이하)</button>
+      <button class="chip" data-st="out" aria-pressed="false">품절</button>
+    </div>
+    <div class="chips" id="m-catchips"></div>
+    <div class="searchbar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="color:var(--ink-soft)"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></svg>
+      <input id="q2" type="search" placeholder="품목 이름으로 찾기" autocomplete="off">
+    </div>
+    <div id="list"></div>
+    <button class="more-btn" id="list-more" hidden></button>
+    <div class="empty" id="list-empty" hidden>아직 등록된 품목이 없어요.</div>
+
+    <form class="addbox" id="addform">
+      <h2>품목 더하기</h2>
+      <div class="fields">
+        <input class="wide" name="name" placeholder="품목 이름 (예: 감성돔 낚싯대 3.6m)" required autocomplete="off">
+        <input name="price" type="number" inputmode="numeric" min="0" step="100" placeholder="가격 (원)">
+        <input name="stock" type="number" inputmode="numeric" min="0" step="1" placeholder="재고 수량">
+        <select name="cat" class="wide" id="addcat"></select>
+        <button type="submit">등록하기</button>
+      </div>
+    </form>
+    <p class="footer-note">수량은 −/+ 버튼이나 숫자를 직접 고쳐 넣으면 바로 저장돼요.</p>
+  </section>
+</main>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-head">
+    <div class="t" id="m-title">상품</div>
+    <button id="m-close" aria-label="닫기">✕</button>
+  </div>
+  <div id="m-body"></div>
+</div>
+
+<script src="products.js"></script>
+<script>
+(function(){
+  var P = (window.PRODUCTS || []).slice();
+  var PREFIX_STOCK = 'st:';
+  var PREFIX_NEW = 'nu:';
+  var CATS = ['찌','낚싯대','릴','뜰채·살림망','받침대·받침틀','가방·케이스','채비·소품','의류·장비','캠핑·조명','기타'];
+  var KAKAO = 'https://open.kakao.com/o/sbTtXQ9h';
+  var BAND = 'https://band.us/page/101143384';
+  var CARROT = 'https://www.daangn.com/kr/users/up%EC%82%AC%EB%9E%91-gibp8dozyvex/';
+
+  // 예전 데모 데이터(item:*, seeded) 한 번만 정리
+  try{
+    if (!localStorage.getItem('v2clean')){
+      var del = [];
+      for (var i=0;i<localStorage.length;i++){
+        var k = localStorage.key(i);
+        if (k && (k.indexOf('item:') === 0 || k === 'seeded')) del.push(k);
+      }
+      del.forEach(function(k){ localStorage.removeItem(k); });
+      localStorage.setItem('v2clean','1');
+    }
+  }catch(e){}
+
+  // 사용자가 직접 더한 품목
+  try{
+    for (var j=0;j<localStorage.length;j++){
+      var kk = localStorage.key(j);
+      if (kk && kk.indexOf(PREFIX_NEW) === 0){
+        try{
+          var o = JSON.parse(localStorage.getItem(kk));
+          o.id = 'n' + kk.slice(PREFIX_NEW.length);
+          o.src = 'own'; o.imgs = o.imgs || []; o.opts = [{l:'',p:Number(o.price)||0,o:0}];
+          o.specs = o.specs || []; o.desc = o.desc || ''; o.code = o.code || '';
+          P.push(o);
+        }catch(e){}
+      }
+    }
+  }catch(e){}
+
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+    });
+  }
+  function won(n){
+    n = Math.round(Number(n) || 0);
+    var s = String(Math.abs(n)), out = '', i;
+    for (i = 0; i < s.length; i++){
+      if (i && (s.length - i) % 3 === 0) out += ',';
+      out += s.charAt(i);
+    }
+    return (n < 0 ? '-' : '') + out;
+  }
+  function stockOf(p){
+    var v = null;
+    try{ v = localStorage.getItem(PREFIX_STOCK + p.id); }catch(e){}
+    return v == null ? Number(p.stock)||0 : Math.max(0, parseInt(v,10)||0);
+  }
+  function setStock(p, v){
+    v = Math.max(0, parseInt(v,10)||0);
+    try{ localStorage.setItem(PREFIX_STOCK + p.id, String(v)); }catch(e){}
+    return v;
+  }
+  function minPrice(p){
+    var m = null;
+    (p.opts||[]).forEach(function(o){ if (m === null || o.p < m) m = o.p; });
+    return m === null ? 0 : m;
+  }
+  function saleOf(p){
+    var o = (p.opts||[])[0] || {p:0,o:0}, mp = minPrice(p), mo = null;
+    if (p.opts.length === 1){ mo = o.o || 0; }
+    else { (p.opts||[]).forEach(function(x){ if (x.p === mp && x.o) mo = (mo === null || x.o < mo) ? x.o : mo; }); }
+    return {p: mp, o: mo || 0};
+  }
+  function disc(p){
+    var s = saleOf(p);
+    if (!s.o || s.o <= s.p) return 0;
+    return Math.round((1 - s.p / s.o) * 100);
+  }
+  function srcName(p){ return p.src === 'band' ? 'UP낚시마켓' : (p.src === 'karrot' ? '당근' : '직접등록'); }
+
+  // ---- 사진 스프라이트 (미니앱 폴더 파일 수 제한 때문에 여러 장을 시트로 묶어 씀) ----
+  var SH = window.SHEETS || null;
+  function sprStyle(kind, idx){
+    if (!SH || !SH[kind] || idx == null) return '';
+    var S = SH[kind], m = S.map[idx];
+    if (!m) return '';
+    var x = S.cols > 1 ? (m[1] / (S.cols - 1) * 100) : 0;
+    var y = S.rows > 1 ? (m[2] / (S.rows - 1) * 100) : 0;
+    return 'background-image:url(' + S.files[m[0]] + ');background-size:' + (S.cols * 100) + '% ' + (S.rows * 100) + '%;background-position:' + x + '% ' + y + '%';
+  }
+  var io = null;
+  function fillSp(el){
+    if (el.getAttribute('data-f') === '1') return;
+    var kind = el.getAttribute('data-k') || 'thumb';
+    var idx = el.getAttribute('data-t');
+    var st = sprStyle(kind, idx);
+    if (st) el.setAttribute('style', st);
+    el.setAttribute('data-f', '1');
+  }
+  if (typeof IntersectionObserver !== 'undefined'){
+    io = new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        if (e.isIntersecting){ fillSp(e.target); io.unobserve(e.target); }
+      });
+    }, {rootMargin: '600px 0px'});
+  }
+  function armThumbs(root){
+    var els = root.querySelectorAll('.sp[data-t]');
+    for (var i = 0; i < els.length; i++){
+      if (els[i].getAttribute('data-f') === '1') continue;
+      if (io) io.observe(els[i]); else fillSp(els[i]);
+    }
+  }
+  function thumbEl(p){
+    if (p.imgs && p.imgs.length) return '<div class="sp" data-k="full" data-t="' + p.imgs[0] + '"></div>';
+    if (p.thumb == null || p.thumb === undefined) return '<div class="ph">사진 없음</div>';
+    return '<div class="sp" data-k="thumb" data-t="' + p.thumb + '"></div>';
+  }
+
+  var SRC = 'all', CAT = '전체', q = '', GRID_LIMIT = 30;
+  var M_ST = 'all', M_CAT = '전체', q2 = '', LIST_LIMIT = 30;
+  var grid = document.getElementById('grid');
+
+  function catCount(cat){
+    return P.filter(function(p){
+      if (SRC !== 'all' && p.src !== SRC) return false;
+      return cat === '전체' ? true : p.cat === cat;
+    }).length;
+  }
+
+  function renderCats(){
+    var box = document.getElementById('catchips');
+    var html = '<button class="chip" data-cat="전체" aria-pressed="' + (CAT==='전체') + '">한눈에 보기 <small>' + catCount('전체') + '</small></button>';
+    CATS.forEach(function(c){
+      var n = catCount(c);
+      if (!n) return;
+      html += '<button class="chip" data-cat="' + esc(c) + '" aria-pressed="' + (CAT===c) + '">' + esc(c) + ' <small>' + n + '</small></button>';
+    });
+    box.innerHTML = html;
+  }
+
+  function filtered(){
+    var needle = q.trim().toLowerCase();
+    return P.filter(function(p){
+      if (SRC !== 'all' && p.src !== SRC) return false;
+      if (CAT !== '전체' && p.cat !== CAT) return false;
+      if (!needle) return true;
+      var hay = ((p.name||'') + ' ' + (p.cat||'') + ' ' + (p.code||'') + ' ' + (p.desc||'')).toLowerCase();
+      return hay.indexOf(needle) !== -1;
+    });
+  }
+
+  function badge(stock, p){
+    if (stock <= 0) return '<span class="badge out">품절</span>';
+    if (stock <= 3) return '<span class="badge low">' + stock + '개 남음</span>';
+    return '<span class="badge ok">' + stock + '개</span>';
+  }
+
+  function cardHtml(p){
+    var s = stockOf(p), sp = saleOf(p), d = disc(p);
+    var img = thumbEl(p);
+    var priceSmall = '<small>원</small>' + ((p.opts || []).length > 1 ? '<span class="from">부터</span>' : '');
+    var dcTag = d ? '<span class="badge dc">' + d + '%</span>' : '';
+    return '<article class="card" data-id="' + esc(p.id) + '">' +
+      '<div class="thumb">' + img +
+        '<span class="src-tag' + (p.src === 'karrot' ? ' carrot' : '') + '">' + esc(srcName(p)) + '</span>' +
+        (p.status === '예약중' ? '<span class="reserve">예약중</span>' : '') +
+      '</div>' +
+      '<div class="card-body">' +
+        '<div class="cat">' + esc(p.cat || '기타') + (p.code ? ' · ' + esc(p.code) : '') + '</div>' +
+        '<p class="name">' + esc(p.name) + '</p>' +
+        '<div class="row-end">' +
+          '<div class="price">' + won(sp.p) + priceSmall +
+            (sp.o > sp.p ? '<span class="sub"><s>' + won(sp.o) + '원</s>' + dcTag + '</span>' : '') +
+          '</div>' +
+          badge(s, p) +
+        '</div>' +
+      '</div>' +
+    '</article>';
+  }
+
+  function render(){
+    var all = P, total = 0, out = 0;
+    all.forEach(function(p){
+      var s = stockOf(p);
+      total += s;
+      if (s <= 0) out++;
+    });
+    document.getElementById('s-kinds').textContent = all.length;
+    document.getElementById('s-qty').textContent = won(total);
+    document.getElementById('s-out').textContent = out;
+    document.getElementById('srcchips').children[0].textContent = '전체 ' + all.length;
+
+    var items = filtered();
+    var moreBtn = document.getElementById('grid-more');
+    var grouped = (CAT === '전체' && !q.trim());
+
+    if (grouped){
+      grid.className = '';
+      var html = '';
+      CATS.forEach(function(c){
+        var group = items.filter(function(p){ return (p.cat || '기타') === c; });
+        if (!group.length) return;
+        var preview = group.slice(0, 6);
+        html += '<section class="cat-section">' +
+          '<div class="cat-head">' +
+            '<h3>' + esc(c) + ' <span>' + group.length + '</span></h3>' +
+            (group.length > 6 ? '<button type="button" data-jump="' + esc(c) + '">전체 보기 ›</button>' : '') +
+          '</div>' +
+          '<div class="grid">' + preview.map(cardHtml).join('') + '</div>' +
+        '</section>';
+      });
+      grid.innerHTML = html;
+      moreBtn.hidden = true;
+    } else {
+      grid.className = 'grid';
+      var shown = items.slice(0, GRID_LIMIT);
+      grid.innerHTML = shown.map(cardHtml).join('');
+      if (items.length > GRID_LIMIT){
+        moreBtn.textContent = '더 보기 (' + (items.length - GRID_LIMIT) + '개 남음)';
+        moreBtn.hidden = false;
+      } else {
+        moreBtn.hidden = true;
+      }
+    }
+    document.getElementById('grid-empty').hidden = items.length > 0;
+    armThumbs(grid);
+  }
+
+  function renderManageCats(){
+    var box = document.getElementById('m-catchips');
+    var html = '<button class="chip" data-mcat="전체" aria-pressed="' + (M_CAT==='전체') + '">한눈에 보기 <small>' + P.length + '</small></button>';
+    CATS.forEach(function(c){
+      var n = P.filter(function(p){ return (p.cat||'기타') === c; }).length;
+      if (!n) return;
+      html += '<button class="chip" data-mcat="' + esc(c) + '" aria-pressed="' + (M_CAT===c) + '">' + esc(c) + ' <small>' + n + '</small></button>';
+    });
+    box.innerHTML = html;
+  }
+
+  function itemHtml(p){
+    var s = stockOf(p), sp = saleOf(p);
+    var img = (p.thumb == null || p.thumb === undefined) ? '' : '<div class="sp" data-t="' + p.thumb + '"></div>';
+    return '<div class="item" data-id="' + esc(p.id) + '">' +
+      '<div class="mini">' + img + '</div>' +
+      '<div class="who"><b>' + esc(p.name) + '</b><span>' + esc(srcName(p)) + ' · ' + esc(p.cat||'기타') + ' · ' + won(sp.p) + '원</span></div>' +
+      '<div class="stepper">' +
+        '<button type="button" data-step="-1" aria-label="줄이기">−</button>' +
+        '<input type="number" inputmode="numeric" min="0" step="1" value="' + s + '" aria-label="재고 수량">' +
+        '<button type="button" data-step="1" aria-label="늘리기">+</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function renderList(){
+    var needle = q2.trim().toLowerCase();
+    var items = P.filter(function(p){
+      var s = stockOf(p);
+      if (M_ST === 'out' && s > 0) return false;
+      if (M_ST === 'low' && s > 3) return false;
+      if (M_CAT !== '전체' && (p.cat || '기타') !== M_CAT) return false;
+      if (!needle) return true;
+      return (((p.name||'') + ' ' + (p.cat||'') + ' ' + (p.code||'')).toLowerCase()).indexOf(needle) !== -1;
+    });
+
+    var listEl = document.getElementById('list');
+    var moreBtn = document.getElementById('list-more');
+    var grouped = (M_CAT === '전체' && !needle);
+
+    if (grouped){
+      var html = '';
+      CATS.forEach(function(c){
+        var group = items.filter(function(p){ return (p.cat || '기타') === c; });
+        if (!group.length) return;
+        var preview = group.slice(0, 6);
+        html += '<section class="cat-section">' +
+          '<div class="cat-head">' +
+            '<h3>' + esc(c) + ' <span>' + group.length + '</span></h3>' +
+            (group.length > 6 ? '<button type="button" data-mjump="' + esc(c) + '">전체 보기 ›</button>' : '') +
+          '</div>' +
+          preview.map(itemHtml).join('') +
+        '</section>';
+      });
+      listEl.innerHTML = html;
+      moreBtn.hidden = true;
+    } else {
+      var shown = items.slice(0, LIST_LIMIT);
+      listEl.innerHTML = shown.map(itemHtml).join('');
+      if (items.length > LIST_LIMIT){
+        moreBtn.textContent = '더 보기 (' + (items.length - LIST_LIMIT) + '개 남음)';
+        moreBtn.hidden = false;
+      } else {
+        moreBtn.hidden = true;
+      }
+    }
+    document.getElementById('list-empty').hidden = items.length > 0;
+    armThumbs(listEl);
+  }
+
+  function findP(id){
+    for (var i=0;i<P.length;i++) if (P[i].id === id) return P[i];
+    return null;
+  }
+
+  // ---- 상세 보기 ----
+  var modal = document.getElementById('modal');
+  function openDetail(p){
+    var s = stockOf(p), sp = saleOf(p), d = disc(p);
+    document.getElementById('m-title').textContent = p.name;
+    var shots = (p.imgs || []).map(function(ix){
+      return '<div class="shot"><div class="sp" style="' + sprStyle('full', ix) + '"></div></div>';
+    }).join('');
+    var optHtml = '';
+    if ((p.opts||[]).length > 1 || (p.opts[0] && p.opts[0].l)){
+      optHtml = '<div class="block"><h3>가격 · 구성</h3><ul class="opts">' +
+        (p.opts||[]).map(function(o){
+          return '<li><span class="l">' + esc(o.l || '기본') + '</span><span class="p">' + won(o.p) + '원' +
+            (o.o && o.o > o.p ? '<s>' + won(o.o) + '원</s>' : '') + '</span></li>';
+        }).join('') + '</ul></div>';
+    }
+    var specHtml = (p.specs && p.specs.length)
+      ? '<div class="block"><h3>규격 · 사양</h3><ul class="specs">' + p.specs.map(function(x){ return '<li>' + esc(x) + '</li>'; }).join('') + '</ul></div>'
+      : '';
+    var descHtml = (p.desc && p.desc.trim())
+      ? '<div class="block"><h3>상품 설명</h3><p class="desc">' + esc(p.desc) + '</p></div>'
+      : '';
+    var orderBtns = '<div class="order">' +
+      '<a class="kakao" href="' + KAKAO + '">💬 카톡으로 주문·문의</a>' +
+      '<a class="band" href="' + BAND + '">🎣 UP낚시마켓 밴드</a>' +
+      (p.url && p.src === 'karrot' ? '<a class="carrot" href="' + esc(p.url) + '">🥕 당근에서 보기</a>' : '') +
+      (p.url && p.src === 'band' ? '<a href="' + esc(p.url) + '">밴드 원문 글 보기</a>' : '') +
+      '</div>';
+
+    document.getElementById('m-body').innerHTML =
+      (shots ? '<div class="shots">' + shots + '</div>' : '') +
+      '<div class="detail">' +
+        '<div class="meta">' + esc(srcName(p)) + (p.code ? ' · ' + esc(p.code) : '') + ' · ' + esc(p.cat || '기타') +
+          (p.region ? ' · ' + esc(p.region) : '') + (p.posted ? ' · ' + esc(p.posted) : '') +
+          (p.status === '예약중' ? ' · <b style="color:#12557f">예약중</b>' : '') + '</div>' +
+        '<h2>' + esc(p.name) + '</h2>' +
+        '<div class="priceline">' +
+          '<span class="now">' + won(sp.p) + '원</span>' +
+          ((p.opts||[]).length > 1 ? '<span class="from">부터 (' + p.opts.length + '가지 구성)</span>' : '') +
+          (sp.o > sp.p ? '<span class="was">' + won(sp.o) + '원</span><span class="dc">' + d + '% 할인</span>' : '') +
+        '</div>' +
+        '<div class="block"><h3>재고</h3><div class="stockline">' + badge(s, p) +
+          (p.src === 'karrot' ? '<span style="color:var(--ink-soft)">새상품 · 매장정리 특가 (1점 한정)</span>' : '') + '</div></div>' +
+        optHtml + specHtml + descHtml +
+        orderBtns +
+        '<p class="tip">전국 택배 주문·문의는 카톡 또는 밴드로 주세요. 대전 유성구 직거래 · 당근페이 가능.</p>' +
+      '</div>';
+    modal.hidden = false;
+    modal.scrollTop = 0;
+  }
+  document.getElementById('m-close').addEventListener('click', function(){ modal.hidden = true; });
+  modal.addEventListener('click', function(e){ if (e.target === modal) modal.hidden = true; });
+
+  grid.addEventListener('click', function(e){
+    var card = e.target.closest('.card');
+    if (!card) return;
+    var p = findP(card.getAttribute('data-id'));
+    if (p) openDetail(p);
+  });
+
+  // ---- 재고 관리 ----
+  var list = document.getElementById('list');
+  list.addEventListener('click', function(e){
+    var btn = e.target.closest('button[data-step]');
+    if (!btn) return;
+    var row = btn.closest('.item');
+    var p = findP(row.getAttribute('data-id'));
+    if (!p) return;
+    var v = setStock(p, stockOf(p) + Number(btn.getAttribute('data-step')));
+    var input = row.querySelector('input');
+    if (input) input.value = v;
+    render();
+  });
+  list.addEventListener('change', function(e){
+    var input = e.target.closest('input[type=number]');
+    if (!input) return;
+    var row = input.closest('.item');
+    var p = findP(row.getAttribute('data-id'));
+    if (!p) return;
+    input.value = setStock(p, input.value);
+    render();
+  });
+
+  // 분류 select 채우기
+  (function(){
+    var sel = document.getElementById('addcat');
+    sel.innerHTML = CATS.map(function(c){ return '<option value="' + esc(c) + '">' + esc(c) + '</option>'; }).join('');
+  })();
+
+  document.getElementById('addform').addEventListener('submit', function(e){
+    e.preventDefault();
+    var f = e.target;
+    var name = f.name.value.trim();
+    if (!name) return;
+    var id = Date.now().toString(36) + Math.random().toString(36).slice(2,5);
+    var obj = {
+      name: name, cat: f.cat.value,
+      price: Math.max(0, parseInt(f.price.value, 10) || 0),
+      stock: Math.max(0, parseInt(f.stock.value, 10) || 0)
+    };
+    try{ localStorage.setItem(PREFIX_NEW + id, JSON.stringify(obj)); }catch(e){}
+    obj.id = 'n' + id; obj.src = 'own'; obj.imgs = []; obj.code = '';
+    obj.opts = [{l:'',p:obj.price,o:0}]; obj.specs = []; obj.desc = '';
+    P.push(obj);
+    f.reset();
+    f.name.focus();
+    renderCats();
+    render();
+    renderList();
+  });
+
+  // 검색
+  document.getElementById('q').addEventListener('input', function(e){ q = e.target.value; GRID_LIMIT = 30; render(); });
+  document.getElementById('q2').addEventListener('input', function(e){ q2 = e.target.value; LIST_LIMIT = 30; renderList(); });
+  document.getElementById('grid-more').addEventListener('click', function(){ GRID_LIMIT += 30; render(); });
+  document.getElementById('list-more').addEventListener('click', function(){ LIST_LIMIT += 30; renderList(); });
+
+  grid.addEventListener('click', function(e){
+    var jb = e.target.closest('button[data-jump]');
+    if (jb){
+      CAT = jb.getAttribute('data-jump');
+      GRID_LIMIT = 30;
+      renderCats();
+      render();
+      window.scrollTo({top: 0, behavior: 'smooth'});
+      return;
+    }
+  });
+  list.addEventListener('click', function(e){
+    var jb = e.target.closest('button[data-mjump]');
+    if (jb){
+      M_CAT = jb.getAttribute('data-mjump');
+      LIST_LIMIT = 30;
+      renderManageCats();
+      renderList();
+      window.scrollTo({top: 0, behavior: 'smooth'});
+      return;
+    }
+  });
+
+  // 탭
+  var tc = document.getElementById('tab-catalog');
+  var tm = document.getElementById('tab-manage');
+  function setView(v){
+    var isCat = v === 'catalog';
+    document.getElementById('catalog').hidden = !isCat;
+    document.getElementById('manage').hidden = isCat;
+    tc.setAttribute('aria-pressed', isCat ? 'true' : 'false');
+    tm.setAttribute('aria-pressed', isCat ? 'false' : 'true');
+    try{ sessionStorage.setItem('view', v); }catch(e){}
+    if (isCat) render(); else renderList();
+  }
+  tc.addEventListener('click', function(){ setView('catalog'); });
+  tm.addEventListener('click', function(){ setView('manage'); });
+
+  document.getElementById('srcchips').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-src]');
+    if (!b) return;
+    SRC = b.getAttribute('data-src');
+    GRID_LIMIT = 30;
+    if (CAT !== '전체' && !catCount(CAT)) CAT = '전체';
+    [].forEach.call(this.querySelectorAll('button'), function(x){
+      x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+    });
+    renderCats();
+    render();
+  });
+  document.getElementById('catchips').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-cat]');
+    if (!b) return;
+    CAT = b.getAttribute('data-cat');
+    GRID_LIMIT = 30;
+    [].forEach.call(this.querySelectorAll('button'), function(x){
+      x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+    });
+    render();
+  });
+  document.getElementById('m-statuschips').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-st]');
+    if (!b) return;
+    M_ST = b.getAttribute('data-st');
+    LIST_LIMIT = 30;
+    [].forEach.call(this.querySelectorAll('button'), function(x){
+      x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+    });
+    renderList();
+  });
+  document.getElementById('m-catchips').addEventListener('click', function(e){
+    var b = e.target.closest('button[data-mcat]');
+    if (!b) return;
+    M_CAT = b.getAttribute('data-mcat');
+    LIST_LIMIT = 30;
+    [].forEach.call(this.querySelectorAll('button'), function(x){
+      x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+    });
+    renderList();
+  });
+
+  renderCats();
+  renderManageCats();
+  render();
+  renderList();
+  // 손님용 진열 첫 화면부터 새 품목이 보이도록 최신 등록(밴드·당근) 순서 유지
+  try{
+    if (sessionStorage.getItem('view') === 'manage') setView('manage');
+  }catch(e){}
+})();
+</script>
+</body>
+</html>
