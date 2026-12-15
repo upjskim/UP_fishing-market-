@@ -8,6 +8,11 @@
 <meta property="og:title" content="UP낚시마켓 · 내림·중층 낚시용품 카탈로그">
 <meta property="og:description" content="내림·중층 낚시용품 사진과 가격. 주문·문의는 카톡 오픈채팅이나 밴드로.">
 <meta property="og:type" content="website">
+<meta property="og:image" content="https://upjskim.github.io/UP_fishing-market-/img/up-logo.png">
+<meta property="og:image:width" content="192">
+<meta property="og:image:height" content="192">
+<link rel="icon" type="image/png" href="img/up-logo.png">
+<link rel="apple-touch-icon" href="img/up-logo.png">
 <style>
   :root{
     --bg:#eaf1f6;
@@ -64,7 +69,10 @@
     font-size:22px;letter-spacing:-0.5px;margin:0;font-weight:400;
   }
   .brand p{margin:2px 0 0;font-size:12px;color:#bcd9ea;letter-spacing:0.4px}
-  .bobber{flex:0 0 auto}
+  .brand-mark{
+    flex:0 0 auto;display:block;width:36px;height:36px;border-radius:8px;
+    box-shadow:0 1px 2px rgba(0,0,0,0.22),0 0 0 1px rgba(255,255,255,0.32);
+  }
   .summary{display:flex;gap:8px;margin:14px 0 0}
   .summary div{flex:1;background:rgba(255,255,255,0.12);border-radius:12px;padding:8px 6px 9px;text-align:center}
   .summary b{display:block;font-size:17px;font-family:'Barlow Condensed',Pretendard,sans-serif;letter-spacing:0.5px}
@@ -251,11 +259,7 @@
 
 <header>
   <div class="brand">
-    <svg class="bobber" width="34" height="34" viewBox="0 0 34 34" aria-hidden="true">
-      <circle cx="17" cy="17" r="13" fill="#ff6a2b"/>
-      <path d="M17 4a13 13 0 0 0 0 26z" fill="#f4f8fb"/>
-      <circle cx="17" cy="17" r="4.5" fill="#0b3b5c" opacity="0.25"/>
-    </svg>
+    <img class="brand-mark" src="img/up-logo.png" alt="UP" width="36" height="36">
     <div>
       <h1>UP낚시마켓</h1>
       <p>내림·중층 낚시용품 카탈로그</p>
