@@ -657,7 +657,10 @@
 
   // ---- 상세 보기 ----
   var modal = document.getElementById('modal');
-  function openDetail(p){
+  var detailOpen = false;
+  function detailHash(id){ return '#p-' + encodeURIComponent(id); }
+  function cleanUrl(){ return location.pathname + location.search; }
+  function showDetail(p){
     var s = stockOf(p), sp = saleOf(p), d = disc(p);
     document.getElementById('m-title').textContent = p.name;
     var shots = (p.imgs || []).map(function(ix){
@@ -704,9 +707,44 @@
       '</div>';
     modal.hidden = false;
     modal.scrollTop = 0;
+    detailOpen = true;
   }
-  document.getElementById('m-close').addEventListener('click', function(){ modal.hidden = true; });
-  modal.addEventListener('click', function(e){ if (e.target === modal) modal.hidden = true; });
+  function hideDetail(){
+    modal.hidden = true;
+    detailOpen = false;
+  }
+  function openDetail(p){
+    if (!p) return;
+    try{
+      if (history.state && history.state.modal === 'detail'){
+        history.replaceState({ modal: 'detail', id: p.id }, '', detailHash(p.id));
+      } else {
+        history.pushState({ modal: 'detail', id: p.id }, '', detailHash(p.id));
+      }
+    }catch(e){}
+    showDetail(p);
+  }
+  function closeDetail(){
+    // 우리가 쌓은 상세 상태면 history.back()으로 되돌려 기록을 깨끗하게 유지
+    if (history.state && history.state.modal === 'detail'){
+      history.back();
+    } else {
+      hideDetail();
+    }
+  }
+  window.addEventListener('popstate', function(){
+    var st = history.state;
+    if (st && st.modal === 'detail'){
+      var p = findP(st.id);
+      if (p){ showDetail(p); return; }
+    }
+    hideDetail();
+  });
+  document.getElementById('m-close').addEventListener('click', function(){ closeDetail(); });
+  modal.addEventListener('click', function(e){ if (e.target === modal) closeDetail(); });
+  document.addEventListener('keydown', function(e){
+    if ((e.key === 'Escape' || e.key === 'Esc') && !modal.hidden) closeDetail();
+  });
 
   grid.addEventListener('click', function(e){
     var card = e.target.closest('.card');
@@ -861,6 +899,31 @@
   try{
     if (sessionStorage.getItem('view') === 'manage') setView('manage');
   }catch(e){}
+
+  // 주소의 #p-<상품id> 로 바로 열기 (공유 링크·새로고침)
+  (function(){
+    var m = /^#p-(.+)$/.exec(location.hash || '');
+    if (!m) return;
+    var id;
+    try{ id = decodeURIComponent(m[1]); }catch(e){ id = m[1]; }
+    var p = findP(id);
+    if (!p){
+      try{ history.replaceState(null, '', cleanUrl()); }catch(e){}
+      return;
+    }
+    var st = history.state;
+    if (st && st.modal === 'detail' && st.id === id){
+      // 새로고침으로 상세 상태가 그대로 남은 경우
+      showDetail(p);
+    } else {
+      // 공유 링크 첫 진입: 목록 항목을 아래에 두어 닫기·뒤로가기가 사이트를 벗어나지 않게 함
+      try{
+        history.replaceState(null, '', cleanUrl());
+        history.pushState({ modal: 'detail', id: id }, '', detailHash(id));
+      }catch(e){}
+      showDetail(p);
+    }
+  })();
 })();
 </script>
 </body>
