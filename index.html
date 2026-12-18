@@ -253,6 +253,21 @@
   .order .row{display:flex;gap:8px}
   .order .row a{flex:1}
   .tip{font-size:11.5px;color:var(--ink-soft);line-height:1.55;margin:10px 2px 0}
+  .to-top{
+    position:fixed;right:14px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:40;
+    display:flex;align-items:center;justify-content:center;gap:5px;
+    min-height:46px;padding:0 16px 0 13px;border-radius:999px;
+    border:1px solid var(--line);background:var(--card);color:var(--sea);
+    font-family:inherit;font-size:13px;font-weight:800;letter-spacing:-.2px;
+    box-shadow:0 4px 14px rgba(11,59,92,.20),0 1px 2px rgba(0,0,0,.10);
+    cursor:pointer;-webkit-tap-highlight-color:transparent;
+    transition:transform .15s ease,opacity .15s ease;
+  }
+  .to-top:active{transform:scale(.96)}
+  .to-top .up{font-size:15px;line-height:1}
+  @media (prefers-color-scheme: dark){
+    .to-top{color:#8fd0f5;border-color:#2b4352;box-shadow:0 4px 16px rgba(0,0,0,.45)}
+  }
   [hidden]{display:none !important}
 </style>
 </head>
@@ -353,7 +368,9 @@
   <div id="m-body"></div>
 </div>
 
-<script src="products.js?v=202612182350"></script>
+<button class="to-top" id="to-top" type="button" aria-label="맨 위로" hidden><span class="up" aria-hidden="true">↑</span><span>맨 위로</span></button>
+
+<script src="products.js?v=202612182358"></script>
 <script>
 (function(){
   var P = (window.PRODUCTS || []).slice();
@@ -708,10 +725,12 @@
     modal.hidden = false;
     modal.scrollTop = 0;
     detailOpen = true;
+    if (typeof syncToTop === 'function') syncToTop();
   }
   function hideDetail(){
     modal.hidden = true;
     detailOpen = false;
+    if (typeof syncToTop === 'function') syncToTop();
   }
   function openDetail(p){
     if (!p) return;
@@ -744,6 +763,25 @@
   modal.addEventListener('click', function(e){ if (e.target === modal) closeDetail(); });
   document.addEventListener('keydown', function(e){
     if ((e.key === 'Escape' || e.key === 'Esc') && !modal.hidden) closeDetail();
+  });
+
+  // ---- 맨 위로 버튼 ----
+  var toTop = document.getElementById('to-top');
+  var toTopRaf = 0;
+  function syncToTop(){
+    toTop.hidden = !(window.scrollY > 280 && modal.hidden);
+  }
+  function scheduleToTop(){
+    if (toTopRaf) return;
+    toTopRaf = (window.requestAnimationFrame || function(f){ return setTimeout(f, 60); })(function(){
+      toTopRaf = 0;
+      syncToTop();
+    });
+  }
+  window.addEventListener('scroll', scheduleToTop, {passive: true});
+  window.addEventListener('resize', syncToTop);
+  toTop.addEventListener('click', function(){
+    window.scrollTo({top: 0, behavior: 'smooth'});
   });
 
   grid.addEventListener('click', function(e){
@@ -895,6 +933,7 @@
   renderManageCats();
   render();
   renderList();
+  syncToTop();
   // 손님용 진열 첫 화면부터 새 품목이 보이도록 최신 등록(밴드·당근) 순서 유지
   try{
     if (sessionStorage.getItem('view') === 'manage') setView('manage');
