@@ -370,7 +370,7 @@
 
 <button class="to-top" id="to-top" type="button" aria-label="맨 위로" hidden><span class="up" aria-hidden="true">↑</span><span>맨 위로</span></button>
 
-<script src="products.js?v=202612190118"></script>
+<script src="products.js?v=202612190122"></script>
 <script>
 (function(){
   var P = (window.PRODUCTS || []).slice();
@@ -507,7 +507,7 @@
     var html = '<button class="chip" data-cat="전체" aria-pressed="' + (CAT==='전체') + '">전체 <small>' + catCount('전체') + '</small></button>';
     CATS.forEach(function(c){
       var n = catCount(c);
-      if (!n) return;
+      if (!n && c !== '채비·소품') return;
       html += '<button class="chip" data-cat="' + esc(c) + '" aria-pressed="' + (CAT===c) + '">' + esc(c) + ' <small>' + n + '</small></button>';
     });
     box.innerHTML = html;
